@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>西語前線：迷霧學院</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101522;
+      --panel: #1b2435;
+      --panel-light: #25334a;
+      --text: #f5f2e8;
+      --muted: #bac6d8;
+      --gold: #ffd166;
+      --mint: #79e0c3;
+      --red: #ff7185;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 15% 0%, #253557 0%, transparent 42%),
+        linear-gradient(145deg, #101522, #151d2b 62%, #101522);
+      font-family: system-ui, -apple-system, "Noto Sans TC", sans-serif;
+    }
+
+    button {
+      font: inherit;
+      color: var(--text);
+      cursor: pointer;
+      border: 1px solid #53627a;
+      border-radius: 12px;
+      padding: 11px 16px;
+      background: #2a3851;
+      transition: transform .15s, background .15s, border-color .15s;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      background: #3a4b69;
+      border-color: var(--gold);
+    }
+
+    button.primary {
+      color: #17202d;
+      border-color: var(--gold);
+      background: var(--gold);
+      font-weight: 800;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: .5;
+      transform: none;
+    }
+
+    .wrap {
+      width: min(1120px, 100%);
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      color: #17202d;
+      background: var(--gold);
+      font-size: 24px;
+      font-weight: 900;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { font-size: clamp(24px, 4vw, 36px); margin-bottom: 3px; }
+    h2 { margin-bottom: 8px; }
+    .subtitle, .muted { color: var(--muted); }
+    .subtitle { margin: 0; font-size: 14px; }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .panel {
+      border: 1px solid #39475d;
+      border-radius: 20px;
+      padding: 22px;
+      background: linear-gradient(145deg, #202b3e, #182131);
+      box-shadow: 0 16px 40px #0003;
+    }
+
+    .hero {
+      min-height: 320px;
+      display: grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 24px;
+      align-items: center;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 85% 50%, #49618766, transparent 30%),
+        linear-gradient(145deg, #202b3e, #182131);
+    }
+
+    .hero-art {
+      min-height: 220px;
+      display: grid;
+      place-items: center;
+      font-size: clamp(90px, 18vw, 170px);
+      filter: drop-shadow(0 14px 10px #0008);
+    }
+
+    .hero p { line-height: 1.7; color: var(--muted); }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .grid { display: grid; gap: 14px; }
+    .scenario-grid { grid-template-columns: repeat(3, 1fr); }
+
+    .scenario {
+      min-height: 190px;
+      text-align: left;
+      padding: 18px;
+      background: linear-gradient(145deg, #293952, #1d293b);
+    }
+
+    .scenario .emoji { display: block; font-size: 35px; margin-bottom: 12px; }
+    .scenario strong { display: block; font-size: 18px; margin-bottom: 8px; }
+    .scenario span:last-child { color: var(--muted); line-height: 1.5; }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin: 26px 0 14px;
+    }
+
+    .word-grid { grid-template-columns: repeat(3, 1fr); }
+    .word-card {
+      min-height: 118px;
+      border: 1px solid #43536b;
+      border-radius: 15px;
+      padding: 15px;
+      background: #1a2535;
+    }
+
+    .word-card .word { color: var(--gold); font-size: 22px; font-weight: 850; }
+    .word-card .translation { margin-top: 7px; color: var(--muted); }
+
+    .quiz-box {
+      width: min(720px, 100%);
+      margin: 18px auto;
+    }
+
+    .quiz-meta { color: var(--mint); font-weight: 700; }
+    .question { font-size: clamp(22px, 4vw, 30px); line-height: 1.45; margin: 18px 0; }
+    .answers { display: grid; gap: 10px; }
+    .answers button { text-align: left; }
+    .notice {
+      min-height: 28px;
+      margin: 14px 0 0;
+      color: var(--mint);
+      font-weight: 700;
+    }
+
+    #gameScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      background: #0c111b;
+    }
+
+    #gameCanvas { display: block; width: 100%; height: 100%; }
+
+    .hud {
+      position: absolute;
+      inset: 14px 16px auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      pointer-events: none;
+    }
+
+    .hud-box {
+      padding: 10px 14px;
+      border: 1px solid #ffffff45;
+      border-radius: 13px;
+      background: #101827d9;
+      box-shadow: 0 8px 20px #0004;
+    }
+
+    .hud-box button { pointer-events: auto; }
+    .health-track, .boss-track {
+      width: min(240px, 42vw);
+      height: 12px;
+      overflow: hidden;
+      margin-top: 7px;
+      border-radius: 99px;
+      background: #3a4659;
+    }
+
+    .health-fill, .boss-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #60d394, #b6ef86);
+      transition: width .2s;
+    }
+
+    .boss-fill { background: linear-gradient(90deg, #ff7185, #ffba69); }
+    .game-center {
+      position: absolute;
+      inset: 0;
+      display: none;
+      place-items: center;
+      padding: 20px;
+      background: #090e18a8;
+      text-align: center;
+    }
+
+    .game-center.show { display: grid; }
+    .game-center .panel { width: min(520px, 100%); }
+    .game-center p { line-height: 1.65; color: var(--muted); }
+
+    .controls {
+      position: absolute;
+      inset: auto 16px 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      pointer-events: none;
+    }
+
+    .controls .control-group { display: flex; gap: 8px; pointer-events: auto; }
+    .controls button { min-width: 52px; min-height: 48px; opacity: .88; touch-action: none; }
+    .controls .fire { min-width: 82px; border-color: var(--gold); color: var(--gold); }
+    .tiny { font-size: 13px; color: var(--muted); }
+    footer { padding: 28px 0 8px; text-align: center; color: #9eacc1; font-size: 13px; }
+
+    @media (max-width: 760px) {
+      .wrap { padding: 16px; }
+      header { align-items: flex-start; }
+      .hero { grid-template-columns: 1fr; }
+      .hero-art { min-height: 110px; font-size: 88px; }
+      .scenario-grid, .word-grid { grid-template-columns: 1fr; }
+      .scenario { min-height: 145px; }
+      .section-title { align-items: flex-start; flex-direction: column; }
+      .controls { inset: auto 10px 10px; }
+      .controls button { min-width: 46px; min-height: 46px; padding: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap" id="home">
+    <header>
+      <div class="brand">
+        <div class="logo">Ñ</div>
+        <div>
+          <h1>西語前線：迷霧學院</h1>
+          <p class="subtitle">原創闖關 × 西班牙語 A1–B1 練習</p>
+        </div>
+      </div>
+      <button id="dailyButton">📚 今日單字</button>
+    </header>
+
+    <section class="screen active" id="startScreen">
+      <div class="panel hero">
+        <div>
+          <p class="quiz-meta">MISSIONS · VOCABULARY · BOSS</p>
+          <h2>踏上西語冒險，讓每個單字成為你的力量。</h2>
+          <p>選擇劇本，先在練習關熟悉操作，再挑戰守關 Boss。完成「Escuela 學院測驗」答對任一題，就能取得原創光刃武器。</p>
+          <div class="row">
+            <button class="primary" id="chooseButton">選擇劇本</button>
+            <button id="quizButton">進入 Escuela 測驗</button>
+          </div>
+          <p class="tiny" style="margin-top:16px">操作：A / D 或 ← / → 移動、W / ↑ / Space 跳躍、J / 點擊射擊。</p>
+        </div>
+        <div class="hero-art" aria-hidden="true">🛡️</div>
+      </div>
+
+      <div class="section-title">
+        <h2>今日單字卡</h2>
+        <span class="tiny" id="todayLabel"></span>
+      </div>
+      <div class="grid word-grid" id="homeWords"></div>
+      <footer>原創角色、數值與畫面；無外部素材、音樂或程式庫。</footer>
+    </section>
+
+    <section class="screen" id="scenarioScreen">
+      <div class="section-title">
+        <div><h2>選擇劇本</h2><p class="muted">每個劇本都有練習關與一場 Boss 戰。</p></div>
+        <button class="backButton">返回</button>
+      </div>
+      <div class="grid scenario-grid" id="scenarioList"></div>
+      <div class="panel" style="margin-top:18px">
+        <h3>出發前小提醒</h3>
+        <p class="muted">先完成 Escuela 測驗，答對任一題即可解鎖「光語脈衝器」。答錯也可以再試一次。</p>
+        <button id="scenarioQuizButton">前往 Escuela 測驗</button>
+      </div>
+    </section>
+
+    <section class="screen" id="quizScreen">
+      <div class="section-title">
+        <div><h2>Escuela 學院測驗</h2><p class="muted">看懂西文，取得你的特別武器。</p></div>
+        <button class="backButton">返回</button>
+      </div>
+      <div class="panel quiz-box" id="quizPanel"></div>
+    </section>
+
+    <section class="screen" id="wordsScreen">
+      <div class="section-title">
+        <div><h2>今日單字卡</h2><p class="muted">每天依本機日期更換一組單字。</p></div>
+        <button class="backButton">返回</button>
+      </div>
+      <div class="grid word-grid" id="allWords"></div>
+    </section>
+  </main>
+
+  <section id="gameScreen" class="screen" aria-label="遊戲畫面">
+    <canvas id="gameCanvas"></canvas>
+    <div class="hud">
+      <div class="hud-box">
+        <strong id="stageLabel">練習關</strong>
+        <div class="tiny" id="weaponLabel">武器：訓練脈衝</div>
+        <div class="health-track"><div class="health-fill" id="healthFill"></div></div>
+        <div class="tiny" id="healthText">生命 3 / 3</div>
+      </div>
+      <div class="hud-box" id="bossHud" style="display:none">
+        <strong>守關者 · 霧核獸</strong>
+        <div class="boss-track"><div class="boss-fill" id="bossFill"></div></div>
+      </div>
+      <div class="hud-box"><button id="exitGame">離開關卡</button></div>
+    </div>
+
+    <div class="game-center" id="gameOverlay">
+      <div class="panel">
+        <h2 id="overlayTitle"></h2>
+        <p id="overlayText"></p>
+        <div class="row" style="justify-content:center" id="overlayButtons"></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="control-group">
+        <button data-hold="left" aria-label="向左">◀</button>
+        <button data-hold="right" aria-label="向右">▶</button>
+      </div>
+      <div class="control-group">
+        <button data-action="jump">跳躍</button>
+        <button class="fire" data-action="fire">發射</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    "use strict";
+
+    const scenarios = [
+      {
+        id: "bosque",
+        emoji: "🌲",
+        title: "霧林回聲",
+        description: "穿過迷霧森林，找回被守關者藏起來的校園地圖。",
+        boss: "霧核獸"
+      },
+      {
+        id: "ciudad",
+        emoji: "🏙️",
+        title: "失序之城",
+        description: "沿著高低錯落的屋頂前進，修復城市的語言訊號塔。",
+        boss: "鐘樓巨像"
+      },
+      {
+        id: "costa",
+        emoji: "🌊",
+        title: "月潮海岸",
+        description: "越過潮汐平台，取回沉入海岸遺跡的西語石碑。",
+        boss: "潮汐守衛"
+      }
+    ];
+
+    const vocabulary = [
+      { word: "la escuela", meaning: "學校", level: "A1" },
+      { word: "el cuaderno", meaning: "筆記本", level: "A1" },
+      { word: "la ventana", meaning: "窗戶", level: "A1" },
+      { word: "aprender", meaning: "學習", level: "A1" },
+      { word: "la mochila", meaning: "背包", level: "A1" },
+      { word: "despacio", meaning: "慢慢地", level: "A2" },
+      { word: "elegir", meaning: "選擇", level: "A2" },
+      { word: "el consejo", meaning: "建議", level: "A2" },
+      { word: "aunque", meaning: "雖然", level: "B1" },
+      { word: "lograr", meaning: "達成；成功做到", level: "B1" },
+      { word: "la oportunidad", meaning: "機會", level: "B1" },
+      { word: "mejorar", meaning: "改善；進步", level: "A2" },
+      { word: "el camino", meaning: "道路；方法", level: "A1" },
+      { word: "recordar", meaning: "記得；回想", level: "A2" },
+      { word: "la respuesta", meaning: "答案；回答", level: "A1" },
+      { word: "conseguir", meaning: "取得；做到", level: "B1" },
+      { word: "la tarea", meaning: "作業；任務", level: "A1" },
+      { word: "sin embargo", meaning: "然而", level: "B1" }
+    ];
+
+    const quizQuestions = [
+      { q: "「la mochila」是什麼？", choices: ["背包", "窗戶", "課桌"], answer: 0 },
+      { q: "「aprender」最接近哪個意思？", choices: ["忘記", "學習", "等待"], answer: 1 },
+      { q: "「aunque」通常表示什麼？", choices: ["因為", "因此", "雖然"], answer: 2 },
+      { q: "「la tarea」是什麼？", choices: ["作業／任務", "海岸", "建議"], answer: 0 },
+      { q: "「conseguir」最接近哪個意思？", choices: ["取得／做到", "慢慢地", "選擇"], answer: 0 },
+      { q: "「la oportunidad」是什麼？", choices: ["答案", "機會", "筆記本"], answer: 1 },
+      { q: "「despacio」的意思是？", choices: ["慢慢地", "明天", "高興地"], answer: 0 }
+    ];
+
+    const $ = (id) => document.getElementById(id);
+    let unlockedWeapon = localStorage.getItem("spanishFrontierWeapon") === "yes";
+    let selectedScenario = scenarios[0];
+    let quizOrder = [];
+    let quizIndex = 0;
+    let quizCorrect = 0;
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      if (id === "gameScreen") {
+        $("home").style.display = "none";
+        $("gameScreen").classList.add("active");
+      } else {
+        $("home").style.display = "block";
+        $(id).classList.add("active");
+        $("gameScreen").classList.remove("active");
+      }
+    }
+
+    function getDailyWords() {
+      const now = new Date();
+      const dateKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+      let seed = 0;
+      for (const char of dateKey) seed = (seed * 31 + char.charCodeAt(0)) >>> 0;
+      const chosen = [];
+      while (chosen.length < 3) {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        const item = vocabulary[seed % vocabulary.length];
+        if (!chosen.includes(item)) chosen.push(item);
+      }
+      return { dateKey, chosen };
+    }
+
+    function renderWords(targetId, items) {
+      $(targetId).innerHTML = items.map(item => `
+        <article class="word-card">
+          <div class="tiny">${item.level} · 西班牙語</div>
+          <div class="word">${item.word}</div>
+          <div class="translation">${item.meaning}</div>
+        </article>
+      `).join("");
+    }
+
+    const daily = getDailyWords();
+    $("todayLabel").textContent = daily.dateKey;
+    renderWords("homeWords", daily.chosen);
+    renderWords("allWords", daily.chosen);
+
+    function renderScenarios() {
+      $("scenarioList").innerHTML = scenarios.map(s => `
+        <button class="scenario" data-scenario="${s.id}">
+          <span class="emoji">${s.emoji}</span>
+          <strong>${s.title}</strong>
+          <span>${s.description}</span>
+        </button>
+      `).join("");
+      document.querySelectorAll("[data-scenario]").forEach(button => {
+        button.addEventListener("click", () => {
+          selectedScenario = scenarios.find(s => s.id === button.dataset.scenario);
+          startPractice();
+        });
+      });
+    }
+    renderScenarios();
+
+    function startQuiz() {
+      quizOrder = [...quizQuestions].sort(() => Math.random() - 0.5).slice(0, 5);
+      quizIndex = 0;
+      quizCorrect = 0;
+      showScreen("quizScreen");
+      renderQuiz();
+    }
+
+    function renderQuiz() {
+      const panel = $("quizPanel");
+      if (quizIndex >= quizOrder.length) {
+        const earned = unlockedWeapon || quizCorrect > 0;
+        panel.innerHTML = `
+          <div class="quiz-meta">測驗完成 · ${quizCorrect} / ${quizOrder.length} 答對</div>
+          <h2 style="margin-top:14px">${earned ? "武器已解鎖！" : "再練習一次吧"}</h2>
+          <p class="muted">${earned
+            ? "你取得了「光語脈衝器」，進入關卡後會自動裝備。"
+            : "答對任一題就能取得武器，再試一次就有機會！"}</p>
+          <div class="row">
+            <button class="primary" id="retryQuiz">再測一次</button>
+            <button id="chooseAfterQuiz">選擇劇本</button>
+          </div>
+        `;
+        $("retryQuiz").onclick = startQuiz;
+        $("chooseAfterQuiz").onclick = () => showScreen("scenarioScreen");
+        return;
+      }
+
+      const item = quizOrder[quizIndex];
+      panel.innerHTML = `
+        <div class="quiz-meta">第 ${quizIndex + 1} 題 / ${quizOrder.length} 題　·　答對任一題即可獲得武器</div>
+        <div class="question">${item.q}</div>
+        <div class="answers">
+          ${item.choices.map((choice, i) => `<button data-answer="${i}">${String.fromCharCode(65 + i)}. ${choice}</button>`).join("")}
+        </div>
+        <div class="notice" id="quizNotice"></div>
+      `;
+      panel.querySelectorAll("[data-answer]").forEach(button => {
+        button.addEventListener("click", () => {
+          panel.querySelectorAll("[data-answer]").forEach(b => b.disabled = true);
+          const isCorrect = Number(button.dataset.answer) === item.answer;
+          if (isCorrect) {
+            quizCorrect++;
+            unlockedWeapon = true;
+            localStorage.setItem("spanishFrontierWeapon", "yes");
+            $("quizNotice").textContent = "答對了！你已獲得「光語脈衝器」⚡";
+          } else {
+            $("quizNotice").textContent = `再記一次：${item.choices[item.answer]}`;
+          }
+          const next = document.createElement("button");
+          next.className = "primary";
+          next.style.marginTop = "12px";
+          next.textContent = quizIndex === quizOrder.length - 1 ? "看測驗結果" : "下一題";
+          next.onclick = () => { quizIndex++; renderQuiz(); };
+          panel.appendChild(next);
+        });
+      });
+    }
+
+    $("chooseButton").onclick = () => showScreen("scenarioScreen");
+    $("quizButton").onclick = startQuiz;
+    $("scenarioQuizButton").onclick = startQuiz;
+    $("dailyButton").onclick = () => showScreen("wordsScreen");
+    document.querySelectorAll(".backButton").forEach(b => {
+      b.onclick = () => showScreen("startScreen");
+    });
+
+    // 原創 Canvas 闖關遊戲
+    const canvas = $("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    let W = innerWidth, H = innerHeight, dpr = 1;
+    let running = false, lastTime = 0, gameMode = "practice";
+    let cameraX = 0, worldWidth = 1900, stageCleared = false;
+    let player, enemies, shots, boss, keys = {};
+    let lastShot = 0, gameScenario;
+
+    function resizeCanvas() {
+      dpr = Math.min(devicePixelRatio || 1, 2);
+      W = innerWidth;
+      H = innerHeight;
+      canvas.width = Math.floor(W * dpr);
+      canvas.height = Math.floor(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function resetPlayer() {
+      player = {
+        x: 90, y: H - 150, vx: 0, vy: 0, w: 34, h: 48,
+        hp: 3, grounded: false, facing: 1, invulnerable: 0
+      };
+      shots = [];
+      cameraX = 0;
+    }
+
+    function startPractice() {
+      gameScenario = selectedScenario;
+      gameMode = "practice";
+      worldWidth = 1900;
+      stageCleared = false;
+      enemies = [
+        { x: 470, hp: 2, alive: true, speed: 0.55 },
+        { x: 820, hp: 2, alive: true, speed: 0.7 },
+        { x: 1200, hp: 2, alive: true, speed: 0.5 },
+        { x: 1540, hp: 3, alive: true, speed: 0.65 }
+      ];
+      boss = null;
+      resetPlayer();
+      $("stageLabel").textContent = `${gameScenario.title} · 練習關`;
+      $("weaponLabel").textContent = unlockedWeapon ? "武器：光語脈衝器" : "武器：訓練脈衝";
+      $("bossHud").style.display = "none";
+      $("gameOverlay").classList.remove("show");
+      showScreen("gameScreen");
+      running = true;
+      lastTime = performance.now();
+      requestAnimationFrame(loop);
+    }
+
+    function startBoss() {
+      gameMode = "boss";
+      worldWidth = Math.max(W + 100, 1500);
+      stageCleared = false;
+      enemies = [];
+      boss = { x: worldWidth - 250, y: H - 160, hp: 12, maxHp: 12, dir: -1, timer: 0 };
+      resetPlayer();
+      $("stageLabel").textContent = `${gameScenario.title} · Boss 戰`;
+      $("weaponLabel").textContent = unlockedWeapon ? "武器：光語脈衝器" : "武器：訓練脈衝";
+      $("bossHud").style.display = "block";
+      $("gameOverlay").classList.remove("show");
+      running = true;
+      lastTime = performance.now();
+      requestAnimationFrame(loop);
+    }
+
+    function showGameOverlay(title, text, buttons) {
+      running = false;
+      $("overlayTitle").textContent = title;
+      $("overlayText").textContent = text;
+      $("overlayButtons").innerHTML = "";
+      buttons.forEach(({ label, action, primary }) => {
+        const button = document.createElement("button");
+        button.textContent = label;
+        if (primary) button.className = "primary";
+        button.onclick = action;
+        $("overlayButtons").appendChild(button);
+      });
+      $("gameOverlay").classList.add("show");
+    }
+
+    function goHome() {
+      running = false;
+      $("gameOverlay").classList.remove("show");
+      showScreen("startScreen");
+    }
+
+    $("exitGame").onclick = () => {
+      running = false;
+      showGameOverlay("要離開關卡嗎？", "目前關卡進度不會保存。", [
+        { label: "繼續遊戲", primary: true, action: () => {
+          $("gameOverlay").classList.remove("show");
+          running = true;
+          lastTime = performance.now();
+          requestAnimationFrame(loop);
+        }},
+        { label: "返回首頁", action: goHome }
+      ]);
+    };
+
+    function groundY() { return H - 78; }
+
+    function jump() {
+      if (!running || stageCleared) return;
+      if (player.grounded) {
+        player.vy = -640;
+        player.grounded = false;
+      }
+    }
+
+    function fire() {
+      if (!running || stageCleared) return;
+      const now = performance.now();
+      if (now - lastShot < (unlockedWeapon ? 210 : 360)) return;
+      lastShot = now;
+      shots.push({
+        x: player.x + (player.facing > 0 ? player.w : -10),
+        y: player.y + 22,
+        vx: player.facing * (unlockedWeapon ? 640 : 520),
+        life: 1.7,
+        damage: unlockedWeapon ? 2 : 1,
+        color: unlockedWeapon ? "#ffe28a" : "#8ce8ff"
+      });
+    }
+
+    function update(dt) {
+      const floor = groundY();
+      if (stageCleared) return;
+
+      const left = keys.left || keys.ArrowLeft || keys.a || keys.A;
+      const right = keys.right || keys.ArrowRight || keys.d || keys.D;
+      player.vx = (right ? 250 : 0) - (left ? 250 : 0);
+      if (player.vx !== 0) player.facing = Math.sign(player.vx);
+      player.x += player.vx * dt;
+      player.x = Math.max(0, Math.min(worldWidth - player.w, player.x));
+
+      player.vy += 1500 * dt;
+      const oldY = player.y;
+      player.y += player.vy * dt;
+      player.grounded = false;
+
+      // 原創平台配置：平台位置依畫面高度調整
+      const platforms = [
+        { x: 310, y: floor - 105, w: 130 },
+        { x: 650, y: floor - 165, w: 150 },
+        { x: 1000, y: floor - 110, w: 145 },
+        { x: 1350, y: floor - 175, w: 165 }
+      ];
+      if (player.y + player.h >= floor) {
+        player.y = floor - player.h;
+        player.vy = 0;
+        player.grounded = true;
+      }
+      for (const p of platforms) {
+        if (player.vy >= 0 && oldY + player.h <= p.y + 8 &&
+            player.y + player.h >= p.y && player.x + player.w > p.x &&
+            player.x < p.x + p.w) {
+          player.y = p.y - player.h;
+          player.vy = 0;
+          player.grounded = true;
+        }
+      }
+
+      player.invulnerable = Math.max(0, player.invulnerable - dt);
+
+      for (const shot of shots) {
+        shot.x += shot.vx * dt;
+        shot.life -= dt;
+        if (gameMode === "practice") {
+          for (const enemy of enemies) {
+            if (enemy.alive && Math.abs(shot.x - enemy.x) < 28 &&
+                Math.abs(shot.y - (floor - 23)) < 45) {
+              enemy.hp -= shot.damage;
+              shot.life = 0;
+              if (enemy.hp <= 0) enemy.alive = false;
+              break;
+            }
+          }
+        } else if (boss && Math.abs(shot.x - boss.x) < 70 &&
+                   Math.abs(shot.y - boss.y) < 85) {
+          boss.hp -= shot.damage;
+          shot.life = 0;
+          if (boss.hp <= 0) {
+            stageCleared = true;
+            showGameOverlay("勝利！語言核心已修復", `${gameScenario.title} 劇本完成。你擊敗了「${gameScenario.boss}」，也完成了今天的冒險！`, [
+              { label: "再玩一次", primary: true, action: startPractice },
+              { label: "回到首頁", action: goHome }
+            ]);
+          }
+        }
+      }
+      shots = shots.filter(s => s.life > 0 && s.x > cameraX - 100 && s.x < cameraX + W + 100);
+
+      if (gameMode === "practice") {
+        for (const enemy of enemies) {
+          if (!enemy.alive) continue;
+          enemy.x += Math.sin(performance.now() / 550 + enemy.x) * enemy.speed;
+          if (Math.abs(player.x - enemy.x) < 38 && Math.abs(player.y - (floor - 46)) < 52) {
+            damagePlayer();
+          }
+        }
+        if (enemies.every(e => !e.alive) && !stageCleared) {
+          stageCleared = true;
+          showGameOverlay("練習關完成！", "你已清除訓練守衛。準備好挑戰最後的 Boss 了嗎？", [
+            { label: "挑戰 Boss", primary: true, action: startBoss },
+            { label: "返回首頁", action: goHome }
+          ]);
+        }
+      } else if (boss) {
+        boss.timer += dt;
+        boss.x += boss.dir * 90 * dt;
+        if (boss.x < worldWidth - 500) boss.dir = 1;
+        if (boss.x > worldWidth - 150) boss.dir = -1;
+        boss.y = floor - 80 + Math.sin(boss.timer * 2.2) * 20;
+
+        if (boss.timer > 1.5) {
+          boss.timer = 0;
+          const direction = player.x < boss.x ? -1 : 1;
+          shots.push({
+            x: boss.x + direction * 34, y: boss.y + 5, vx: direction * 300,
+            life: 4, damage: 0, hostile: true, color: "#ff7185"
+          });
+        }
+
+        for (const shot of shots) {
+          if (shot.hostile && Math.abs(shot.x - player.x - 16) < 25 &&
+              Math.abs(shot.y - player.y - 22) < 30) {
+            shot.life = 0;
+            damagePlayer();
+          }
+        }
+        $("bossFill").style.width = `${Math.max(0, boss.hp / boss.maxHp * 100)}%`;
+      }
+
+      // 練習關鏡頭跟隨；Boss 戰保留更寬的場地視野
+      cameraX = Math.max(0, Math.min(worldWidth - W, player.x - W * 0.36));
+      $("healthFill").style.width = `${Math.max(0, player.hp / 3 * 100)}%`;
+      $("healthText").textContent = `生命 ${player.hp} / 3`;
+    }
+
+    function damagePlayer() {
+      if (player.invulnerable > 0 || stageCleared) return;
+      player.hp--;
+      player.invulnerable = 1.1;
+      if (player.hp <= 0) {
+        stageCleared = true;
+        showGameOverlay("任務失敗", "別氣餒：重新開始練習關，熟悉跳躍與射擊後再出發。", [
+          { label: "重新開始", primary: true, action: startPractice },
+          { label: "返回首頁", action: goHome }
+        ]);
+      }
+    }
+
+    function roundedRect(x, y, w, h, r, color) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      ctx.fill();
+    }
+
+    function draw() {
+      const floor = groundY();
+      const palette = gameScenario?.id === "costa"
+        ? ["#132c3b", "#286174", "#53a9a2"]
+        : gameScenario?.id === "ciudad"
+          ? ["#20243b", "#555078", "#a48b91"]
+          : ["#152c2c", "#31514a", "#8ba87a"];
+
+      const sky = ctx.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, palette[0]);
+      sky.addColorStop(1, palette[1]);
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H);
+
+      // 遠景星點與幾何山影，全部由 Canvas 繪製
+      for (let i = 0; i < 28; i++) {
+        const x = ((i * 193 - cameraX * .16) % (W + 80) + W + 80) % (W + 80);
+        const y = 35 + (i * 67 % Math.max(80, H * .48));
+        ctx.fillStyle = i % 3 ? "#e4f0d477" : "#ffd16688";
+        ctx.beginPath();
+        ctx.arc(x, y, i % 5 === 0 ? 2 : 1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = "#101b25aa";
+      ctx.beginPath();
+      ctx.moveTo(0, floor);
+      for (let x = 0; x <= W + 60; x += 60) {
+        ctx.lineTo(x, floor - 120 - Math.sin((x + cameraX * .25) * .012) * 45);
+      }
+      ctx.lineTo(W, floor);
+      ctx.closePath();
+      ctx.fill();
+
+      // 地面
+      ctx.fillStyle = "#18241f";
+      ctx.fillRect(0, floor, W, H - floor);
+      ctx.fillStyle = palette[2];
+      ctx.fillRect(0, floor, W, 8);
+
+      const platforms = [
+        { x: 310, y: floor - 105, w: 130 },
+        { x: 650, y: floor - 165, w: 150 },
+        { x: 1000, y: floor - 110, w: 145 },
+        { x: 1350, y: floor - 175, w: 165 }
+      ];
+      for (const p of platforms) {
+        const sx = p.x - cameraX;
+        if (sx + p.w < 0 || sx > W) continue;
+        roundedRect(sx, p.y, p.w, 18, 8, "#d5b875");
+        ctx.fillStyle = "#725b49";
+        ctx.fillRect(sx + 8, p.y + 18, p.w - 16, 8);
+      }
+
+      // 練習守衛
+      if (gameMode === "practice") {
+        for (const enemy of enemies) {
+          if (!enemy.alive) continue;
+          const x = enemy.x - cameraX;
+          if (x < -40 || x > W + 40) continue;
+          roundedRect(x - 15, floor - 53, 30, 42, 9, "#db7180");
+          ctx.fillStyle = "#fff1cd";
+          ctx.fillRect(x - 8, floor - 42, 5, 5);
+          ctx.fillRect(x + 4, floor - 42, 5, 5);
+          ctx.fillStyle = "#452d41";
+          ctx.fillRect(x - 7, floor - 29, 14, 3);
+          ctx.fillStyle = "#ffb3a5";
+          ctx.fillRect(x - 16, floor - 60, 32 * (enemy.hp / 3), 4);
+        }
+      }
+
+      // Boss 原創幾何造型
+      if (boss && gameMode === "boss") {
+        const x = boss.x - cameraX;
+        ctx.save();
+        ctx.translate(x, boss.y);
+        ctx.fillStyle = "#b85776";
+        ctx.beginPath();
+        ctx.moveTo(-44, 44); ctx.lineTo(-38, -18); ctx.lineTo(-15, -45);
+        ctx.lineTo(0, -30); ctx.lineTo(20, -48); ctx.lineTo(42, -12);
+        ctx.lineTo(46, 44); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#ffe28a";
+        ctx.beginPath(); ctx.arc(-13, -8, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(14, -8, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#572f50";
+        ctx.fillRect(-13, 11, 26, 5);
+        ctx.restore();
+      }
+
+      // 發射物
+      for (const shot of shots) {
+        ctx.fillStyle = shot.color;
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = shot.color;
+        ctx.beginPath();
+        ctx.arc(shot.x - cameraX, shot.y, shot.hostile ? 8 : 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+
+      // 玩家角色：純幾何原創繪製
+      const px = player.x - cameraX;
+      if (player.invulnerable <= 0 || Math.floor(performance.now() / 100) % 2 === 0) {
+        roundedRect(px, player.y + 12, player.w, 35, 10, "#66d9c0");
+        roundedRect(px + 4, player.y, 26, 25, 10, "#ffe4b3");
+        ctx.fillStyle = "#28364a";
+        ctx.fillRect(px + (player.facing > 0 ? 19 : 6), player.y + 9, 4, 4);
+        ctx.fillStyle = "#34445a";
+        ctx.fillRect(px + 6, player.y + 41, 8, 8);
+        ctx.fillRect(px + 21, player.y + 41, 8, 8);
+        ctx.fillStyle = unlockedWeapon ? "#ffe28a" : "#8ce8ff";
+        ctx.fillRect(px + (player.facing > 0 ? 27 : -7), player.y + 25, 15, 6);
+      }
+
+      // 進度提示
+      ctx.fillStyle = "#ffffffbb";
+      ctx.font = "13px system-ui";
+      ctx.fillText(gameMode === "practice" ? "清除所有訓練守衛即可前往 Boss" : "擊敗守關者，修復語言核心！", 18, H - 25);
+    }
+
+    function loop(now) {
+      if (!running) return;
+      const dt = Math.min((now - lastTime) / 1000, 0.035);
+      lastTime = now;
+      update(dt);
+      draw();
+      if (running) requestAnimationFrame(loop);
+    }
+
+    addEventListener("keydown", (event) => {
+      if (["ArrowLeft", "ArrowRight", "ArrowUp", " "].includes(event.key)) event.preventDefault();
+      keys[event.key] = true;
+      if (!event.repeat && ["w", "W", "ArrowUp", " "].includes(event.key)) jump();
+      if (!event.repeat && ["j", "J"].includes(event.key)) fire();
+    });
+    addEventListener("keyup", event => { keys[event.key] = false; });
+
+    document.querySelectorAll("[data-hold]").forEach(button => {
+      const key = button.dataset.hold;
+      button.addEventListener("pointerdown", event => {
+        event.preventDefault();
+        keys[key] = true;
+        button.setPointerCapture(event.pointerId);
+      });
+      ["pointerup", "pointercancel", "lostpointercapture"].forEach(name => {
+        button.addEventListener(name, () => { keys[key] = false; });
+      });
+    });
+    document.querySelector('[data-action="jump"]').addEventListener("pointerdown", jump);
+    document.querySelector('[data-action="fire"]').addEventListener("pointerdown", fire);
+  </script>
+</body>
+</html>
